@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اسم نبات حيوان</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0f2a2a;--ink:#f2fff8;--mute:#8fb8ad;--line:#1f4a47;--card:#173a38}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+body{padding:8px 10px 12px}
+#letters{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.l{aspect-ratio:1;border-radius:50%;border:0;font:700 15px system-ui,sans-serif;cursor:pointer;color:#0f2a2a;background:hsl(var(--h) 80% 72%)}
+.l:active{transform:scale(.9)}
+.l.sel{outline:2px solid #fff;outline-offset:1px}
+#res{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 10px}
+.big{display:flex;align-items:center;justify-content:space-between;padding:6px 0 2px;color:var(--mute);font-size:12px}
+.big b{font-size:26px;color:var(--ink);line-height:1}
+.row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line)}
+.lab{width:46px;color:var(--mute);font-size:12px;flex:none}
+.val{flex:1;font-size:16px;font-weight:700;min-height:22px}
+.re{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;cursor:pointer}
+.acts{display:flex;gap:8px;margin:8px 0 4px}
+.acts button{flex:1;height:36px;border-radius:18px;border:0;font:700 13px system-ui,sans-serif;cursor:pointer}
+.a1{background:#ffd166;color:#0f2a2a}.a2{background:var(--line);color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:20px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div id="letters"></div>
+<section id="res"><div class="empty">اختر حرفاً للبدء</div></section>
+
+<script>
+const S = x => x.split('|');
+// [اسم, نبات, بلاد/مدينة, حيوان, جماد]
+const D = {
+'ا':['أحمد|أمل|آدم','أناناس|أرز|إجاص','الأردن|أمريكا|إيطاليا|أبوظبي|أنقرة','أسد|أرنب|أفعى','أريكة|إبريق|ألماس'],
+'ب':['بدر|بسمة|بلال','بطيخ|بصل|بنفسج','البحرين|بلجيكا|بغداد|بيروت','بقرة|بطة|بجعة','باب|بطانية|بيت'],
+'ت':['تامر|تغريد|تميم','تفاح|تمر|توت','تونس|تركيا|تايلاند','تمساح|تيس|تونة','تلفاز|تاج|تلفون'],
+'ث':['ثامر|ثريا|ثائر','ثوم|ثمام','ثيمفو|ثمريت','ثعلب|ثور|ثعبان','ثلاجة|ثوب|ثريا'],
+'ج':['جمال|جود|جميلة','جزر|جوافة|جرجير','الجزائر|جيبوتي|جدة|جاكرتا','جمل|جاموس|جرذ','جرس|جدار|جوال'],
+'ح':['حسن|حنان|حمزة','حمص|حلبة|حبق','حلب|حائل|حمص','حصان|حمامة|حوت','حبل|حقيبة|حاسوب'],
+'خ':['خالد|خديجة|خليل','خيار|خوخ|خس','الخرطوم|الخبر','خروف|خنزير|خفاش','خزانة|خاتم|خنجر'],
+'د':['داود|دعاء|دانة','دراق|دخن|دفلى','دمشق|الدنمارك|دبي|الدوحة','دجاجة|دب|دلفين','دفتر|دولاب|دلو'],
+'ذ':['ذياب|ذكرى|ذاكر','ذرة','ذمار|ذي قار','ذئب|ذبابة|ذيخ','ذهب|ذاكرة'],
+'ر':['رامي|ريم|رياض','رمان|ريحان|رز','الرياض|رومانيا|روسيا|رباط','راكون|رنجة|رخمة','رف|راديو|ريشة'],
+'ز':['زياد|زينب|زيد','زيتون|زعتر|زنجبيل','زامبيا|زيمبابوي|زحلة','زرافة|زنبور|زرزور','زجاجة|زهرية|زر'],
+'س':['سعد|سلمى|سامي','سفرجل|سبانخ|سمسم','السعودية|سوريا|السودان|سويسرا','سمكة|سلحفاة|سنجاب','سيارة|ساعة|سرير'],
+'ش':['شادي|شهد|شريف','شمندر|شعير|شمام','الشارقة|شيلي|شنغهاي','شاهين|شمبانزي|شحرور','شباك|شمعة|شنطة'],
+'ص':['صالح|صفاء|صلاح','صنوبر|صبار|صفصاف','صنعاء|الصين|صور|صلالة','صقر|صرصور|صوص','صحن|صابون|صندوق'],
+'ض':['ضياء|ضحى|ضرغام','ضرو|ضمران','ضباء|الضالع','ضبع|ضفدع|ضب','ضوء|ضمادة'],
+'ط':['طارق|طيف|طلال','طماطم|طحلب|طرخون','الطائف|طرابلس|طوكيو|طنجة','طاووس|طيهوج','طاولة|طبل|طنجرة'],
+'ظ':['ظافر|ظبية|ظاهر','ظيان','ظفار|الظهران','ظبي|ظربان','ظرف|ظلة'],
+'ع':['علي|عائشة|عمر','عنب|عدس|عرقسوس','عمّان|العراق|عُمان|عدن','عصفور|عقرب|عنزة','عصا|عجلة|علبة'],
+'غ':['غسان|غادة|غانم','غار|غاف|غرنوق','غانا|غزة|غينيا','غزال|غراب|غوريلا','غسالة|غطاء|غلاية'],
+'ف':['فهد|فاطمة|فيصل','فراولة|فجل|فلفل','فرنسا|فلسطين|فنلندا|فاس','فيل|فأر|فراشة','فنجان|فرن|فرشاة'],
+'ق':['قيس|قمر|قاسم','قمح|قرنفل|قرع','قطر|قبرص|القاهرة|القدس','قرد|قط|قنفذ','قلم|قدر|قفل'],
+'ك':['كريم|كوثر|كمال','كرز|كمثرى|كرفس','الكويت|كندا|كولومبيا|كييف','كلب|كنغر|كوالا','كرسي|كتاب|كأس'],
+'ل':['لؤي|ليلى|لينا','ليمون|لوز|لفت','لبنان|ليبيا|لندن|لشبونة','ليث|لبؤة|لقلق','لمبة|لحاف|لوح'],
+'م':['محمد|مريم|مصطفى','موز|مشمش|ميرمية','مصر|المغرب|موريتانيا|مكة|مسقط','ماعز|مها|ميمون','مفتاح|مرآة|مكنسة'],
+'ن':['نبيل|نور|ناصر','نعناع|نخل|نرجس','نيجيريا|النرويج|نيويورك|نواكشوط','نمر|نحلة|نمل','نظارة|نافذة|ناي'],
+'ه':['هادي|هدى|هاني','هليون|هندباء|هيل','الهند|هولندا|هافانا|هانوي','هدهد|هامستر|هر','هاتف|هرم|هلال'],
+'و':['وليد|وفاء|وسام','ورد|وسمة|ورق عنب','واشنطن|ويلز|وهران|واغادوغو','وعل|وشق|وز','وسادة|وعاء|ورقة'],
+'ي':['يوسف|ياسمين|يزن','ياسمين|يقطين|يانسون','اليمن|اليابان|اليونان|ياوندي','يمامة|يعسوب|يحمور','ياقوت|يخت|يافطة']
+};
+const LABELS = ['اسم','نبات','بلاد','حيوان','جماد'];
+const res = document.getElementById('res'), box = document.getElementById('letters');
+let cur = null, vals = [];
+
+Object.keys(D).forEach((ch, i) => {
+  const b = document.createElement('button'); b.className = 'l'; b.textContent = ch;
+  b.style.setProperty('--h', 150 + i * 9); b.onclick = () => pick(ch, b); box.append(b);
+});
+
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+function type(el, text){
+  clearTimeout(el._t); el.textContent = ''; let i = 0;
+  (function step(){ el.textContent = text.slice(0, ++i); if(i < text.length) el._t = setTimeout(step, 55); })();
+}
+function pick(ch, btn){
+  document.querySelectorAll('.l').forEach(x => x.classList.remove('sel')); if(btn) btn.classList.add('sel');
+  cur = ch; vals = D[ch].map(g => rnd(S(g))); draw(true);
+}
+function draw(animate){
+  res.innerHTML = `<div class="big"><span>الحرف</span><b>${cur}</b></div>` +
+    LABELS.map((l, i) => `<div class="row"><span class="lab">${l}</span><span class="val" id="v${i}"></span><button class="re" data-i="${i}" aria-label="غيّر">↻</button></div>`).join('') +
+    `<div class="acts"><button class="a1" id="all">إجابات أخرى</button><button class="a2" id="cp">نسخ</button></div>`;
+  vals.forEach((v, i) => { const el = document.getElementById('v' + i); animate ? setTimeout(() => type(el, v), i * 350) : el.textContent = v; });
+  res.querySelectorAll('.re').forEach(b => b.onclick = () => { const i = +b.dataset.i; const opts = S(D[cur][i]).filter(x => x !== vals[i]); vals[i] = rnd(opts.length ? opts : S(D[cur][i])); type(document.getElementById('v' + i), vals[i]); });
+  document.getElementById('all').onclick = () => pick(cur, document.querySelector('.l.sel'));
+  document.getElementById('cp').onclick = async e => { const t = LABELS.map((l, i) => l + ': ' + vals[i]).join('\n'); try{ await navigator.clipboard.writeText(t); e.target.textContent = 'تم النسخ ✓'; }catch(_){ e.target.textContent = 'تعذّر النسخ'; } setTimeout(() => e.target.textContent = 'نسخ', 1500); };
+}
+</script>
+</body>
+</html>
